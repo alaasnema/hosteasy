@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#155eef">
+<meta name="description" content="Simple guest messaging tools for short-term rental hosts.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>HostEasy — Guest messages made easy</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f5f7fb}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:760px;margin:auto;padding:22px}
+header{padding:24px 0 12px}h1{margin:0;color:#155eef;font-size:2rem}header p{margin:6px 0;color:#58657a}
+.card{background:white;border:1px solid #e3e8f2;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 4px 16px #162b4d0a}
+label{display:block;font-weight:650;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd4e2;border-radius:10px;font:inherit;background:#fff}
+textarea{min-height:110px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:10px;background:#155eef;color:white;padding:12px 16px;font:inherit;font-weight:650;cursor:pointer}
+button.secondary{background:#eaf0ff;color:#1746a2}button:active{transform:translateY(1px)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.muted{color:#667085;font-size:.92rem}.output{white-space:pre-wrap;line-height:1.55;min-height:120px;background:#f8faff;border:1px dashed #b9c9eb;border-radius:12px;padding:14px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.wrap{padding:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>HostEasy</h1><p>Guest messages made easy — by TinyEase Labs</p></header>
+<section class="card">
+<h2>Your property details</h2>
+<p class="muted">Saved on this device only. You can change them anytime.</p>
+<div class="grid">
+<div><label for="property">Property name</label><input id="property" placeholder="e.g. Sunny Apartment"></div>
+<div><label for="host">Host name</label><input id="host" placeholder="Your name"></div>
+<div><label for="wifi">Wi-Fi name</label><input id="wifi" placeholder="Network name"></div>
+<div><label for="password">Wi-Fi password</label><input id="password" placeholder="Password"></div>
+</div>
+<label for="address">Address / check-in details</label><textarea id="address" placeholder="Address, door code, check-in instructions..."></textarea>
+<button id="save" class="secondary">Save property details</button>
+</section>
+<section class="card">
+<h2>Create a guest message</h2>
+<div class="grid">
+<div><label for="language">Language</label><select id="language"><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="ar">العربية</option></select></div>
+<div><label for="kind">Message type</label><select id="kind">
+<option value="welcome">Welcome</option><option value="checkin">Check-in instructions</option><option value="checkout">Check-out instructions</option><option value="wifi">Wi-Fi details</option><option value="apology">Apology / issue response</option><option value="review">Review request</option>
+</select></div>
+</div>
+<label for="guest">Guest name (optional)</label><input id="guest" placeholder="Guest name">
+<div class="actions"><button id="generate">Create message</button></div>
+</section>
+<section class="card">
+<h2>Your message</h2>
+<div id="output" class="output" aria-live="polite">Choose a message type and tap “Create message”.</div>
+<div class="actions"><button id="copy">Copy message</button><button id="clear" class="secondary">Clear</button></div>
+<p class="muted" id="status"></p>
+</section>
+<footer class="muted">HostEasy · TinyEase Labs · Small Tools. Big Time Savings.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fields=['property','host','wifi','password','address'];
+function load(){fields.forEach(k=>{const v=localStorage.getItem('he_'+k);if(v!==null)$(k).value=v;});}
+$('save').onclick=()=>{fields.forEach(k=>localStorage.setItem('he_'+k,$(k).value.trim()));$('status').textContent='Property details saved on this device.';};
+const templates={
+en:{
+welcome:"Hello {guest},\\n\\nWelcome to {property}! We're delighted to host you. Please let us know if you need anything during your stay.\\n\\nBest,\\n{host}",
+checkin:"Hello {guest},\\n\\nWe're looking forward to welcoming you to {property}.\\n{address}\\n\\nHave a smooth journey!\\n{host}",
+checkout:"Hello {guest},\\n\\nWe hope you enjoyed your stay at {property}. Before leaving, please check that you have all your belongings and leave the keys as agreed. Thank you for staying with us!\\n\\n{host}",
+wifi:"Hello {guest},\\n\\nHere are the Wi-Fi details for {property}:\\nNetwork: {wifi}\\nPassword: {password}\\n\\nEnjoy your stay!\\n{host}",
+apology:"Hello {guest},\\n\\nWe're sorry about the inconvenience. Thank you for letting us know. We'll do our best to resolve this as quickly as possible. We appreciate your patience.\\n\\n{host}",
+review:"Hello {guest},\\n\\nThank you for staying at {property}! If you enjoyed your visit, we'd be grateful if you could leave us a review. Your feedback helps us improve and helps future guests.\\n\\nSafe travels!\\n{host}"
+},
+de:{
+welcome:"Hallo {guest},\\n\\nherzlich willkommen in {property}! Wir freuen uns, Sie bei uns zu begrüßen. Wenn Sie während Ihres Aufenthalts etwas benötigen, sagen Sie uns bitte Bescheid.\\n\\nViele Grüße\\n{host}",
+checkin:"Hallo {guest},\\n\\nwir freuen uns auf Ihre Ankunft in {property}.\\n{address}\\n\\nGute Reise!\\n{host}",
+checkout:"Hallo {guest},\\n\\nwir hoffen, Sie hatten einen schönen Aufenthalt in {property}. Bitte prüfen Sie vor der Abreise, ob Sie alle persönlichen Gegenstände dabei haben, und hinterlassen Sie die Schlüssel wie vereinbart. Vielen Dank!\\n{host}",
+wifi:"Hallo {guest},\\n\\nIhre WLAN-Daten für {property}:\\nNetzwerk: {wifi}\\nPasswort: {password}\\n\\nSchönen Aufenthalt!\\n{host}",
+apology:"Hallo {guest},\\n\\nes tut uns leid, dass Unannehmlichkeiten entstanden sind. Vielen Dank für Ihren Hinweis. Wir kümmern uns so schnell wie möglich darum. Vielen Dank für Ihre Geduld.\\n{host}",
+review:"Hallo {guest},\\n\\nvielen Dank für Ihren Aufenthalt in {property}! Wenn es Ihnen gefallen hat, würden wir uns sehr über eine Bewertung freuen. Ihr Feedback hilft uns und zukünftigen Gästen.\\n\\nGute Reise!\\n{host}"
+},
+fr:{
+welcome:"Bonjour {guest},\\n\\nBienvenue à {property} ! Nous sommes ravis de vous accueillir. N'hésitez pas à nous contacter si vous avez besoin de quoi que ce soit pendant votre séjour.\\n\\nBien cordialement,\\n{host}",
+checkin:"Bonjour {guest},\\n\\nNous avons hâte de vous accueillir à {property}.\\n{address}\\n\\nBon voyage !\\n{host}",
+checkout:"Bonjour {guest},\\n\\nNous espérons que vous avez passé un excellent séjour à {property}. Avant de partir, vérifiez vos affaires et laissez les clés comme convenu. Merci de votre visite !\\n{host}",
+wifi:"Bonjour {guest},\\n\\nVoici les informations Wi-Fi de {property} :\\nRéseau : {wifi}\\nMot de passe : {password}\\n\\nBon séjour !\\n{host}",
+apology:"Bonjour {guest},\\n\\nNous sommes désolés pour ce désagrément. Merci de nous en avoir informés. Nous ferons notre possible pour régler cela rapidement. Merci de votre patience.\\n{host}",
+review:"Bonjour {guest},\\n\\nMerci d'avoir séjourné à {property} ! Si votre séjour vous a plu, nous serions ravis que vous laissiez un avis. Votre retour nous aide à nous améliorer.\\n\\nBon voyage !\\n{host}"
+},
+es:{
+welcome:"Hola {guest}:\\n\\n¡Te damos la bienvenida a {property}! Nos alegra recibirte. Si necesitas algo durante tu estancia, no dudes en escribirnos.\\n\\nUn saludo,\\n{host}",
+checkin:"Hola {guest}:\\n\\nEstamos deseando recibirte en {property}.\\n{address}\\n\\n¡Buen viaje!\\n{host}",
+checkout:"Hola {guest}:\\n\\nEsperamos que hayas disfrutado de tu estancia en {property}. Antes de salir, comprueba que llevas todas tus pertenencias y deja las llaves según lo acordado. ¡Gracias por alojarte aquí!\\n{host}",
+wifi:"Hola {guest}:\\n\\nDatos del Wi-Fi de {property}:\\nRed: {wifi}\\nContraseña: {password}\\n\\n¡Disfruta de tu estancia!\\n{host}",
+apology:"Hola {guest}:\\n\\nSentimos mucho las molestias. Gracias por avisarnos. Haremos todo lo posible para resolverlo cuanto antes. Agradecemos tu paciencia.\\n{host}",
+review:"Hola {guest}:\\n\\n¡Gracias por alojarte en {property}! Si disfrutaste de tu estancia, agradeceríamos mucho que dejaras una reseña. Tus comentarios nos ayudan a mejorar.\\n\\n¡Buen viaje!\\n{host}"
+},
+ar:{
+welcome:"مرحباً {guest}،\\n\\nأهلاً وسهلاً بك في {property}! يسعدنا استضافتك. إذا احتجت إلى أي شيء أثناء إقامتك، لا تتردد في التواصل معنا.\\n\\nمع التحية،\\n{host}",
+checkin:"مرحباً {guest}،\\n\\nنتطلع لاستقبالك في {property}.\\n{address}\\n\\nنتمنى لك رحلة آمنة!\\n{host}",
+checkout:"مرحباً {guest}،\\n\\nنأمل أن تكون قد استمتعت بإقامتك في {property}. قبل المغادرة، يرجى التأكد من أغراضك وترك المفاتيح حسب الاتفاق. شكراً لاختيارك الإقامة لدينا!\\n{host}",
+wifi:"مرحباً {guest}،\\n\\nبيانات شبكة الإنترنت في {property}:\\nاسم الشبكة: {wifi}\\nكلمة المرور: {password}\\n\\nإقامة سعيدة!\\n{host}",
+apology:"مرحباً {guest}،\\n\\nنعتذر عن الإزعاج، ونشكرك على إبلاغنا بالمشكلة. سنبذل جهدنا لمعالجتها في أسرع وقت ممكن. نشكرك على تفهمك وصبرك.\\n{host}",
+review:"مرحباً {guest}،\\n\\nشكراً لإقامتك في {property}! إذا كانت تجربتك جيدة، يسعدنا أن تترك تقييماً عن إقامتك. رأيك يساعدنا على التطور ويساعد الضيوف الآخرين.\\n\\nنتمنى لك رحلة سعيدة!\\n{host}"
+}};
+$('generate').onclick=()=>{
+ const lang=$('language').value, kind=$('kind').value;
+ const vals={property:$('property').value.trim()||'our property',host:$('host').value.trim()||'Your host',wifi:$('wifi').value.trim()||'Not provided',password:$('password').value.trim()||'Not provided',address:$('address').value.trim()||'Check-in details will be shared with you separately',guest:$('guest').value.trim()||'there'};
+ let msg=templates[lang][kind];msg=msg.replace(/\{(\w+)\}/g,(_,k)=>vals[k]??'');
+ $('output').textContent=msg;$('status').textContent='';
+};
+$('copy').onclick=async()=>{const t=$('output').textContent;try{await navigator.clipboard.writeText(t);$('status').textContent='Message copied.';}catch(e){$('status').textContent='Select and copy the message manually.';}};
+$('clear').onclick=()=>{$('output').textContent='Choose a message type and tap “Create message”.';$('status').textContent='';};
+load();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body></html>
